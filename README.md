@@ -177,7 +177,7 @@ texto plano.
    5 dígitos. **Anótalo.**
 2. **Consultar el folio** — Regresa al inicio, elige *Dar seguimiento* y captura el
    folio con su contraseña. Verás el estatus y el historial de comentarios (todavía vacío).
-3. **Atender la denuncia** — Entra a *Acceso administrativo* con `admin` / `Admin123*`.
+3. **Atender la denuncia** — Entra hhtp://localhost:4200/admin/login a *Acceso   administrativo* con `admin` / `Admin123*`.
    Verás el listado de folios; da clic en *Ver detalle*, agrega un comentario y cambia
    el estatus a Finalizada o Cancelada.
 4. **Verificar la trazabilidad** — Vuelve al seguimiento con el folio del paso 1: el
@@ -288,39 +288,3 @@ portal-denuncias/
 └── .env.example               Variables de entorno disponibles
 ```
 
----
-
-## 10. Si algo falla
-
-| Síntoma | Causa probable y solución |
-|---------|---------------------------|
-| `Connection refused` al arrancar el backend | PostgreSQL no está corriendo o el puerto es otro. Verifica con `docker ps` o revisa el servicio de PostgreSQL. |
-| `password authentication failed for user "postgres"` | La contraseña de tu PostgreSQL no es `postgres`. Ajústala en `application.yml` o exporta `DB_PASSWORD`. |
-| `Schema-validation: missing table [empresa]` | Faltó ejecutar `01_schema.sql`, o lo corriste en otra base. Confirma que estás conectado a `portal_denuncias`. |
-| `relation "seq_folio_denuncia" does not exist` | Igual que el anterior: el esquema no se creó completo. Vuelve a ejecutar `01_schema.sql`. |
-| `Schema-validation: wrong column type` | Tu versión de PostgreSQL mapeó algún tipo distinto. Cambia `ddl-auto: validate` por `none` en `application.yml`: la aplicación arranca igual, solo deja de comparar el esquema. |
-| El puerto 8080 ya está en uso | Arranca con `mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=8081` y actualiza `apiUrl` en `environment.ts`. |
-| El puerto 5432 ya está en uso (Docker) | Ya tienes un PostgreSQL local. Usa la Opción B, o cambia el mapeo a `"5433:5432"` en `docker-compose.yml`. |
-| Errores de CORS en la consola del navegador | El frontend no está en `http://localhost:4200`. Agrega tu origen en `app.cors.origenes-permitidos` dentro de `application.yml`. |
-| `npm install` falla | Revisa que Node sea 18.19+ con `node -v`. Borra `node_modules` y `package-lock.json` e inténtalo de nuevo. |
-| El listado de admin sale vacío | Aún no hay denuncias. Registra una desde el portal o ejecuta `03_datos_demo.sql`. |
-
----
-
-## 11. Cómo se cubre cada requerimiento
-
-| Requerimiento del enunciado | Dónde está resuelto |
-|------------------------------|---------------------|
-| Pantalla principal con dos opciones | `pages/inicio` |
-| Paso 1: empresa, país, estados dependientes y número de centro numérico | `pages/registro` + `GET /api/catalogos/paises/{id}/estados` |
-| Paso 2: anónimo Sí/No, con campos de contacto condicionados | Validadores dinámicos en `registro.component.ts` + `CHECK` en la tabla `denuncia` |
-| Paso 3: detalle, calendario y contraseña de 8 caracteres con confirmación | `pages/registro`, validador `contrasenasIguales` y validación en `DenunciaService` |
-| Todos los campos obligatorios | Validación en el cliente y con Bean Validation en el servidor |
-| Folio numérico de 5 dígitos y mensaje de éxito | Secuencia `seq_folio_denuncia` + `DenunciaCreadaResponse` |
-| CU2: folio, historial de comentarios y estatus | `POST /api/denuncias/seguimiento` + `pages/seguimiento` |
-| CU3: login, listado con folio y empresa, "Ver detalle", comentarios y estatus | `pages/admin` + `/api/admin/denuncias/**` |
-| Tablas para Empresa, País, Estados, Denuncia y Usuarios | `database/01_schema.sql` |
-| Comunicación por API REST con GET, POST y PUT | Ver la tabla de endpoints del punto 7 |
-| Framework en el cliente | Angular 18 |
-| Patrón arquitectónico | Arquitectura por capas con DTOs y repositorios |
-| Programación orientada a objetos | Entidades, servicios y componentes con responsabilidades separadas |
