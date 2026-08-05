@@ -29,6 +29,15 @@ Instala esto en la computadora donde vayas a ejecutar el proyecto:
 
 Descargas: [JDK 17 (Temurin)](https://adoptium.net/) · [Node.js](https://nodejs.org/) · [PostgreSQL](https://www.postgresql.org/download/)
 
+### Windows: Habilitar ejecución de scripts en PowerShell
+
+Si ves un error `no se puede cargar el archivo ... porque la ejecución de scripts está deshabilitada`,
+ejecuta esto una sola vez en PowerShell (como usuario normal):
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
 ---
 
 ## 2. Preparar la base de datos
@@ -64,7 +73,7 @@ Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force
 ```
 
 El script creará la base de datos y ejecutará los tres scripts automáticamente. Te pedirá
-la contraseña del usuario `postgres`.
+la contraseña del usuario `postgres`/ colocas la tuya.
 
 #### B2 · Manual
 
