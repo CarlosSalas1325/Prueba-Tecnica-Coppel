@@ -1,0 +1,102 @@
+<div class="contenido--angosto" style="margin:0 auto">
+
+  @if (denuncia(); as caso) {
+
+    <div class="encabezado">
+      <p class="rotulo">Folio {{ caso.folio }}</p>
+      <h1>Seguimiento de tu denuncia</h1>
+    </div>
+
+    <div class="tarjeta">
+      <dl class="datos">
+        <div>
+          <dt>Folio</dt>
+          <dd class="folio-tabla" style="font-size:1.25rem">{{ caso.folio }}</dd>
+        </div>
+        <div>
+          <dt>Empresa</dt>
+          <dd>{{ caso.empresa }}</dd>
+        </div>
+        <div>
+          <dt>Estatus</dt>
+          <dd><span [class]="claseEstatus(caso.codigoEstatus)">{{ caso.estatus }}</span></dd>
+        </div>
+        <div>
+          <dt>Fecha de registro</dt>
+          <dd>{{ caso.fechaRegistro | date:'dd/MM/yyyy HH:mm' }}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Historial de comentarios</h2>
+      <hr class="separador">
+
+      @if (caso.historialComentarios.length === 0) {
+        <p class="tenue" style="margin:0">
+          Aún no hay comentarios. Cuando el área responsable registre alguno, aparecerá aquí.
+        </p>
+      } @else {
+        <ul class="bitacora">
+          @for (comentario of caso.historialComentarios; track comentario.id) {
+            <li [class.es-cierre]="comentario.estatusResultante">
+              <div class="bitacora__meta">
+                <span class="bitacora__autor">{{ comentario.autor }}</span>
+                <span>{{ comentario.fechaRegistro | date:'dd/MM/yyyy HH:mm' }}</span>
+                @if (comentario.estatusResultante) {
+                  <span>· Cambió el estatus a {{ comentario.estatusResultante }}</span>
+                }
+              </div>
+              <p class="bitacora__texto">{{ comentario.comentario }}</p>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <div class="acciones acciones--derecha">
+      <button type="button" class="boton boton--secundario" (click)="nuevaConsulta()">Consultar otro folio</button>
+      <a class="boton boton--primario" routerLink="/">Volver al inicio</a>
+    </div>
+
+  } @else {
+
+    <div class="encabezado">
+      <p class="rotulo">Línea de Denuncia</p>
+      <h1>Seguimiento de denuncia</h1>
+      <p>Captura el folio de 5 dígitos y la contraseña que creaste al registrar tu denuncia.</p>
+    </div>
+
+    <form class="tarjeta" [formGroup]="form" (ngSubmit)="consultar()" novalidate>
+
+      @if (error()) {
+        <div class="aviso aviso--error">{{ error() }}</div>
+      }
+
+      <div class="campo">
+        <label for="folio">Número de folio</label>
+        <input id="folio" type="text" inputmode="numeric" maxlength="5"
+               formControlName="folio" (keypress)="soloNumeros($event)"
+               placeholder="00000" autocomplete="off">
+        @if (form.controls.folio.touched && form.controls.folio.invalid) {
+          <span class="error">El folio son 5 dígitos</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="password">Contraseña de seguimiento</label>
+        <input id="password" type="password" formControlName="password" autocomplete="current-password">
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <span class="error">Captura tu contraseña</span>
+        }
+      </div>
+
+      <div class="acciones acciones--derecha">
+        <a class="boton boton--secundario" routerLink="/">Volver</a>
+        <button type="submit" class="boton boton--primario" [disabled]="consultando()">
+          {{ consultando() ? 'Consultando…' : 'Consultar denuncia' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

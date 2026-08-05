@@ -1,0 +1,65 @@
+<div class="encabezado">
+  <p class="rotulo">Portal administrativo</p>
+  <h1>Denuncias registradas</h1>
+  <p>
+    {{ registros().length }} folios en total · {{ enProceso() }} en proceso.
+  </p>
+</div>
+
+@if (error()) {
+  <div class="aviso aviso--error">{{ error() }}</div>
+}
+
+<div class="opciones" style="margin-bottom:1.25rem">
+  <label class="opcion" [class.opcion--activa]="filtro() === 'TODAS'">
+    <input type="radio" name="filtro" [checked]="filtro() === 'TODAS'" (change)="filtro.set('TODAS')"> Todas
+  </label>
+  <label class="opcion" [class.opcion--activa]="filtro() === 'EN_PROCESO'">
+    <input type="radio" name="filtro" [checked]="filtro() === 'EN_PROCESO'" (change)="filtro.set('EN_PROCESO')"> En proceso
+  </label>
+  <label class="opcion" [class.opcion--activa]="filtro() === 'FINALIZADA'">
+    <input type="radio" name="filtro" [checked]="filtro() === 'FINALIZADA'" (change)="filtro.set('FINALIZADA')"> Finalizadas
+  </label>
+  <label class="opcion" [class.opcion--activa]="filtro() === 'CANCELADA'">
+    <input type="radio" name="filtro" [checked]="filtro() === 'CANCELADA'" (change)="filtro.set('CANCELADA')"> Canceladas
+  </label>
+</div>
+
+<div class="tarjeta" style="padding:1.5rem .75rem">
+  @if (cargando()) {
+    <p class="cargando">Cargando denuncias…</p>
+  } @else if (visibles().length === 0) {
+    <div class="vacio">
+      <h3>Sin denuncias que mostrar</h3>
+      <p class="tenue">No hay folios con el filtro seleccionado.</p>
+    </div>
+  } @else {
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Folio</th>
+          <th>Empresa denunciante</th>
+          <th>Denunciante</th>
+          <th>Registro</th>
+          <th>Estatus</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (denuncia of visibles(); track denuncia.folio) {
+          <tr>
+            <td class="folio-tabla">{{ denuncia.folio }}</td>
+            <td>{{ denuncia.empresa }}</td>
+            <td class="tenue">{{ denuncia.denunciante }}</td>
+            <td class="tenue">{{ denuncia.fechaRegistro | date:'dd/MM/yyyy' }}</td>
+            <td><span [class]="claseEstatus(denuncia.codigoEstatus)">{{ denuncia.estatus }}</span></td>
+            <td style="text-align:right">
+              <a class="boton boton--secundario" style="padding:.4375rem .875rem"
+                 [routerLink]="['/admin/denuncias', denuncia.folio]">Ver detalle</a>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

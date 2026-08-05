@@ -1,0 +1,31 @@
+# ============================================================================
+#  Levanta unicamente PostgreSQL con la base ya creada y poblada.
+#  Es la forma mas rapida de tener la base lista en otra computadora.
+#
+#      docker compose up -d
+#
+#  Los scripts de la carpeta database se ejecutan en orden alfabetico
+#  la PRIMERA vez que se crea el volumen.
+# ============================================================================
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: denuncias-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: portal_denuncias
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - denuncias-data:/var/lib/postgresql/data
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d portal_denuncias"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  denuncias-data:

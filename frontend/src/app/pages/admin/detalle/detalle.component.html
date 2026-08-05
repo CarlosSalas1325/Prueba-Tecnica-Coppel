@@ -1,0 +1,171 @@
+@if (denuncia(); as caso) {
+
+  <div class="encabezado">
+    <p class="rotulo">
+      <a routerLink="/admin/denuncias" style="text-decoration:none">&larr; Denuncias registradas</a>
+    </p>
+    <h1 style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+      Folio {{ caso.folio }}
+      <span [class]="claseEstatus(caso.codigoEstatus)">{{ caso.estatus }}</span>
+    </h1>
+  </div>
+
+  @if (error())  { <div class="aviso aviso--error">{{ error() }}</div> }
+  @if (exito())  { <div class="aviso aviso--exito">{{ exito() }}</div> }
+
+  <!-- ---------- Datos de la denuncia ---------- -->
+  <div class="tarjeta">
+    <h2>Datos de la denuncia</h2>
+    <hr class="separador">
+
+    <dl class="datos">
+      <div>
+        <dt>Empresa / Organización</dt>
+        <dd>{{ caso.empresa }}</dd>
+      </div>
+      <div>
+        <dt>País</dt>
+        <dd>{{ caso.pais }}</dd>
+      </div>
+      <div>
+        <dt>Estado</dt>
+        <dd>{{ caso.estado }}</dd>
+      </div>
+      <div>
+        <dt>Número de centro</dt>
+        <dd>{{ caso.numeroCentro }}</dd>
+      </div>
+      <div>
+        <dt>Fecha de los hechos</dt>
+        <dd>{{ caso.fechaHechos | date:'dd/MM/yyyy' }}</dd>
+      </div>
+      <div>
+        <dt>Fecha de registro</dt>
+        <dd>{{ caso.fechaRegistro | date:'dd/MM/yyyy HH:mm' }}</dd>
+      </div>
+    </dl>
+
+    <hr class="separador">
+
+    <h3>Contacto</h3>
+    @if (caso.anonimo) {
+      <p class="tenue" style="margin:.5rem 0 0">
+        El denunciante eligió permanecer anónimo. No existen datos de contacto asociados a este folio.
+      </p>
+    } @else {
+      <dl class="datos" style="margin-top:.75rem">
+        <div>
+          <dt>Nombre completo</dt>
+          <dd>{{ caso.nombreCompleto }}</dd>
+        </div>
+        <div>
+          <dt>Correo electrónico</dt>
+          <dd>{{ caso.correo }}</dd>
+        </div>
+        <div>
+          <dt>Teléfono</dt>
+          <dd>{{ caso.telefono }}</dd>
+        </div>
+      </dl>
+    }
+
+    <hr class="separador">
+
+    <h3>Detalle</h3>
+    <p style="white-space:pre-wrap;margin:.5rem 0 0;color:var(--tinta-2)">{{ caso.detalle }}</p>
+  </div>
+
+  <!-- ---------- Bitácora ---------- -->
+  <div class="tarjeta">
+    <h2>Bitácora del caso</h2>
+    <hr class="separador">
+
+    @if (caso.comentarios.length === 0) {
+      <p class="tenue" style="margin:0 0 1.5rem">Todavía no hay movimientos registrados.</p>
+    } @else {
+      <ul class="bitacora" style="margin-bottom:1.75rem">
+        @for (comentario of caso.comentarios; track comentario.id) {
+          <li [class.es-cierre]="comentario.estatusResultante">
+            <div class="bitacora__meta">
+              <span class="bitacora__autor">{{ comentario.autor }}</span>
+              <span>{{ comentario.fechaRegistro | date:'dd/MM/yyyy HH:mm' }}</span>
+              @if (comentario.estatusResultante) {
+                <span>· Cambió el estatus a {{ comentario.estatusResultante }}</span>
+              }
+            </div>
+            <p class="bitacora__texto">{{ comentario.comentario }}</p>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (caso.cerrada) {
+      <div class="aviso aviso--info" style="margin:0">
+        El caso está {{ caso.estatus | lowercase }} y ya no admite comentarios ni cambios de estatus.
+      </div>
+    } @else {
+      <form [formGroup]="formComentario" (ngSubmit)="comentar()" novalidate>
+        <div class="campo">
+          <label for="comentario">Agregar comentario</label>
+          <textarea id="comentario" formControlName="comentario" maxlength="2000" style="min-height:110px"
+                    placeholder="Registra el avance de la investigación o la respuesta al denunciante."></textarea>
+          @if (formComentario.controls.comentario.touched && formComentario.controls.comentario.invalid) {
+            <span class="error">Escribe al menos 3 caracteres</span>
+          }
+        </div>
+        <div class="acciones acciones--derecha" style="margin-top:0;padding-top:0;border:0">
+          <button type="submit" class="boton boton--secundario" [disabled]="guardando()">
+            Guardar comentario
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+
+  <!-- ---------- Cambio de estatus ---------- -->
+  @if (!caso.cerrada) {
+    <div class="tarjeta">
+      <h2>Cerrar el caso</h2>
+      <p class="tenue" style="font-size:.875rem">
+        Cambiar el estatus cierra la denuncia de forma definitiva y queda asentado en la bitácora.
+      </p>
+      <hr class="separador">
+
+      <form [formGroup]="formEstatus" (ngSubmit)="cambiarEstatus()" novalidate>
+        <div class="campo">
+          <label for="codigoEstatus">Estatus</label>
+          <select id="codigoEstatus" formControlName="codigoEstatus">
+            <option value="">Selecciona una opción</option>
+            @for (estatus of estatusDisponibles(); track estatus.id) {
+              <option [value]="estatus.codigo">{{ estatus.nombre }}</option>
+            }
+          </select>
+          @if (formEstatus.controls.codigoEstatus.touched && formEstatus.controls.codigoEstatus.invalid) {
+            <span class="error">Selecciona el estatus</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="comentarioCierre">Comentario de cierre (opcional)</label>
+          <textarea id="comentarioCierre" formControlName="comentario" maxlength="2000" style="min-height:90px"
+                    placeholder="Motivo de la resolución."></textarea>
+        </div>
+
+        <div class="acciones acciones--derecha">
+          <button type="submit" class="boton boton--primario" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : 'Aplicar estatus' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+} @else if (cargando()) {
+  <p class="cargando">Cargando denuncia…</p>
+} @else {
+  <div class="vacio">
+    <h3>No encontramos esta denuncia</h3>
+    <p class="tenue">Verifica el folio o regresa al listado.</p>
+    <a class="boton boton--secundario" routerLink="/admin/denuncias">Ver todas las denuncias</a>
+  </div>
+}

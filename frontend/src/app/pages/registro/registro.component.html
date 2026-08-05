@@ -1,0 +1,274 @@
+@if (resultado(); as folio) {
+
+  <!-- ============ Comprobante: lo único que el denunciante se lleva ============ -->
+  <section class="comprobante">
+    <div class="comprobante__cuerpo">
+      <p class="rotulo">Registro de denuncia exitoso</p>
+      <h1>Guarda este folio</h1>
+      <p class="comprobante__texto">
+        Junto con la contraseña que creaste, este folio es la única forma de consultar
+        tu denuncia. No podemos recuperarlo si lo pierdes.
+      </p>
+
+      <div class="comprobante__folio">
+        <span class="comprobante__etiqueta">Folio</span>
+        <strong>{{ folio.folio }}</strong>
+      </div>
+
+      <p class="comprobante__fecha tenue">
+        Registrada el {{ folio.fechaRegistro | date:'dd/MM/yyyy \'a las\' HH:mm' }}
+      </p>
+    </div>
+
+    <div class="comprobante__pie">
+      <a class="boton boton--primario" routerLink="/seguimiento">Consultar mi denuncia</a>
+      <a class="boton boton--secundario" routerLink="/">Volver al inicio</a>
+    </div>
+  </section>
+
+} @else {
+
+  <div class="encabezado">
+    <p class="rotulo">Línea de Denuncia</p>
+    <h1>Registro de denuncia</h1>
+    <p>Todos los campos son obligatorios. Puedes avanzar solo cuando el paso esté completo.</p>
+  </div>
+
+  <div class="disposicion">
+
+    <!-- ============ Riel de pasos ============ -->
+    <nav class="riel" aria-label="Pasos del registro">
+      @for (paso of pasos; track paso.titulo; let i = $index) {
+        <button type="button"
+                class="riel__paso"
+                [class.riel__paso--activo]="pasoActual() === i"
+                [class.riel__paso--listo]="pasoActual() > i"
+                [disabled]="i > pasoActual()"
+                (click)="irAlPaso(i)">
+          <span class="riel__numero">{{ i + 1 }}</span>
+          <span class="riel__titulo">{{ paso.titulo }}</span>
+        </button>
+      }
+    </nav>
+
+    <!-- ============ Formulario ============ -->
+    <form class="tarjeta" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+
+      @if (errorApi()) {
+        <div class="aviso aviso--error">{{ errorApi() }}</div>
+      }
+
+      <!-- ---------- Paso 1: datos de la denuncia ---------- -->
+      @if (pasoActual() === 0) {
+        <h2>Datos de la denuncia</h2>
+        <p class="tenue" style="font-size:.875rem">Indica dónde ocurrieron los hechos.</p>
+        <hr class="separador">
+
+        <div class="campo" [class.campo--error]="invalido('idEmpresa')">
+          <label for="idEmpresa">Empresa / Organización</label>
+          <select id="idEmpresa" formControlName="idEmpresa">
+            <option [ngValue]="null">Selecciona una opción</option>
+            @for (empresa of empresas(); track empresa.id) {
+              <option [ngValue]="empresa.id">{{ empresa.nombre }}</option>
+            }
+          </select>
+          @if (invalido('idEmpresa')) { <span class="error">Selecciona la empresa u organización</span> }
+        </div>
+
+        <div class="rejilla">
+          <div class="campo" [class.campo--error]="invalido('idPais')">
+            <label for="idPais">País</label>
+            <select id="idPais" formControlName="idPais">
+              <option [ngValue]="null">Selecciona una opción</option>
+              @for (pais of paises(); track pais.id) {
+                <option [ngValue]="pais.id">{{ pais.nombre }}</option>
+              }
+            </select>
+            @if (invalido('idPais')) { <span class="error">Selecciona el país</span> }
+          </div>
+
+          <div class="campo" [class.campo--error]="invalido('idEstado')">
+            <label for="idEstado">Estado</label>
+            <select id="idEstado" formControlName="idEstado">
+              <option [ngValue]="null">
+                {{ control('idEstado').disabled ? 'Elige primero un país' : 'Selecciona una opción' }}
+              </option>
+              @for (estado of estados(); track estado.id) {
+                <option [ngValue]="estado.id">{{ estado.nombre }}</option>
+              }
+            </select>
+            @if (invalido('idEstado')) { <span class="error">Selecciona el estado</span> }
+          </div>
+        </div>
+
+        <div class="campo" [class.campo--error]="invalido('numeroCentro')">
+          <label for="numeroCentro">Número de centro</label>
+          <input id="numeroCentro" type="text" inputmode="numeric" maxlength="9"
+                 formControlName="numeroCentro" (keypress)="soloNumeros($event)"
+                 placeholder="Ejemplo: 1420">
+          <p class="ayuda">Solo dígitos.</p>
+          @if (invalido('numeroCentro')) { <span class="error">Captura el número de centro</span> }
+        </div>
+      }
+
+      <!-- ---------- Paso 2: contacto ---------- -->
+      @if (pasoActual() === 1) {
+        <h2>Contacto</h2>
+        <p class="tenue" style="font-size:.875rem">Decide si quieres que tu denuncia sea anónima.</p>
+        <hr class="separador">
+
+        <fieldset class="grupo-radio">
+          <legend>Quiero permanecer anónimo</legend>
+          <div class="opciones">
+            <label class="opcion" [class.opcion--activa]="control('anonimo').value === true">
+              <input type="radio" formControlName="anonimo" [value]="true"> Sí
+            </label>
+            <label class="opcion" [class.opcion--activa]="control('anonimo').value === false">
+              <input type="radio" formControlName="anonimo" [value]="false"> No
+            </label>
+          </div>
+          @if (invalido('anonimo')) { <span class="error">Selecciona una opción</span> }
+        </fieldset>
+
+        @if (control('anonimo').value === true) {
+          <div class="aviso aviso--info">
+            No se te solicitará ningún dato personal. El folio será tu única referencia.
+          </div>
+        }
+
+        @if (control('anonimo').value === false) {
+          <div class="campo" [class.campo--error]="invalido('nombreCompleto')">
+            <label for="nombreCompleto">Nombre completo</label>
+            <input id="nombreCompleto" type="text" formControlName="nombreCompleto" maxlength="150">
+            @if (invalido('nombreCompleto')) { <span class="error">Captura tu nombre completo</span> }
+          </div>
+
+          <div class="rejilla">
+            <div class="campo" [class.campo--error]="invalido('correo')">
+              <label for="correo">Correo electrónico</label>
+              <input id="correo" type="email" formControlName="correo" maxlength="150">
+              @if (invalido('correo')) { <span class="error">Captura un correo válido</span> }
+            </div>
+
+            <div class="campo" [class.campo--error]="invalido('telefono')">
+              <label for="telefono">Teléfono</label>
+              <input id="telefono" type="text" inputmode="numeric" maxlength="20"
+                     formControlName="telefono" (keypress)="soloNumeros($event)">
+              @if (invalido('telefono')) { <span class="error">Captura 10 dígitos o más</span> }
+            </div>
+          </div>
+        }
+      }
+
+      <!-- ---------- Paso 3: detalle ---------- -->
+      @if (pasoActual() === 2) {
+        <h2>Detalle de denuncia</h2>
+        <p class="tenue" style="font-size:.875rem">Describe qué pasó, cuándo y quiénes participaron.</p>
+        <hr class="separador">
+
+        <div class="campo" [class.campo--error]="invalido('detalle')">
+          <label for="detalle">Detalle de denuncia</label>
+          <textarea id="detalle" formControlName="detalle" maxlength="5000"
+                    placeholder="Describe los hechos con el mayor detalle posible."></textarea>
+          <p class="ayuda">{{ control('detalle').value.length }} / 5000 caracteres</p>
+          @if (invalido('detalle')) { <span class="error">Describe los hechos (mínimo 10 caracteres)</span> }
+        </div>
+
+        <div class="campo" [class.campo--error]="invalido('fechaHechos')">
+          <label for="fechaHechos">Fecha en la que sucedieron los hechos</label>
+          <input id="fechaHechos" type="date" formControlName="fechaHechos" [max]="hoy">
+          @if (invalido('fechaHechos')) { <span class="error">Selecciona la fecha de los hechos</span> }
+        </div>
+
+        <hr class="separador">
+        <h3>Contraseña de seguimiento</h3>
+        <p class="tenue" style="font-size:.8125rem">
+          La necesitarás junto con tu folio para consultar el avance del caso.
+        </p>
+
+        <div class="rejilla">
+          <div class="campo" [class.campo--error]="invalido('password')">
+            <label for="password">Contraseña</label>
+            <input id="password" type="password" formControlName="password" autocomplete="new-password">
+            <p class="ayuda">Mínimo 8 caracteres.</p>
+            @if (invalido('password')) { <span class="error">Usa al menos 8 caracteres</span> }
+          </div>
+
+          <div class="campo" [class.campo--error]="invalido('confirmacionPassword')">
+            <label for="confirmacionPassword">Confirmar contraseña</label>
+            <input id="confirmacionPassword" type="password" formControlName="confirmacionPassword"
+                   autocomplete="new-password">
+            @if (form.hasError('contrasenasDiferentes') && control('confirmacionPassword').touched) {
+              <span class="error">Las contraseñas no coinciden</span>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- ---------- Paso 4: revisión ---------- -->
+      @if (pasoActual() === 3) {
+        <h2>Revisión y envío</h2>
+        <p class="tenue" style="font-size:.875rem">Confirma que la información sea correcta antes de generar el folio.</p>
+        <hr class="separador">
+
+        <dl class="datos">
+          <div>
+            <dt>Empresa</dt>
+            <dd>{{ nombreEmpresa() }}</dd>
+          </div>
+          <div>
+            <dt>País</dt>
+            <dd>{{ nombrePais() }}</dd>
+          </div>
+          <div>
+            <dt>Estado</dt>
+            <dd>{{ nombreEstado() }}</dd>
+          </div>
+          <div>
+            <dt>Número de centro</dt>
+            <dd>{{ control('numeroCentro').value }}</dd>
+          </div>
+          <div>
+            <dt>Denunciante</dt>
+            <dd>{{ control('anonimo').value ? 'Anónimo' : control('nombreCompleto').value }}</dd>
+          </div>
+          <div>
+            <dt>Fecha de los hechos</dt>
+            <dd>{{ control('fechaHechos').value }}</dd>
+          </div>
+        </dl>
+
+        <hr class="separador">
+
+        <dt style="font-size:.6875rem;letter-spacing:.1em;text-transform:uppercase;color:var(--tinta-3);font-weight:600">
+          Detalle
+        </dt>
+        <p style="white-space:pre-wrap;margin-top:.5rem">{{ control('detalle').value }}</p>
+
+        <div class="aviso aviso--info" style="margin-top:1.5rem">
+          Al enviar se generará un folio de 5 dígitos. Anótalo junto con tu contraseña.
+        </div>
+      }
+
+      <!-- ---------- Navegación ---------- -->
+      <div class="acciones">
+        @if (pasoActual() > 0) {
+          <button type="button" class="boton boton--secundario" (click)="anterior()">Regresar</button>
+        } @else {
+          <a class="boton boton--secundario" routerLink="/">Cancelar</a>
+        }
+
+        @if (pasoActual() < 3) {
+          <button type="button" class="boton boton--primario"
+                  [disabled]="!pasoValido(pasoActual())" (click)="siguiente()">
+            Continuar
+          </button>
+        } @else {
+          <button type="submit" class="boton boton--primario" [disabled]="enviando() || form.invalid">
+            {{ enviando() ? 'Enviando…' : 'Enviar denuncia' }}
+          </button>
+        }
+      </div>
+    </form>
+  </div>
+}

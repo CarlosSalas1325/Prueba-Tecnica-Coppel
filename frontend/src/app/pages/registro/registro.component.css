@@ -1,0 +1,149 @@
+.disposicion {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+/* --- Riel de pasos ------------------------------------------------------- */
+
+.riel {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  position: sticky;
+  top: 2rem;
+}
+
+.riel__paso {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  background: none;
+  border: 0;
+  padding: .625rem .5rem;
+  font-family: var(--texto);
+  font-size: .875rem;
+  color: var(--tinta-3);
+  text-align: left;
+  cursor: pointer;
+  border-left: 2px solid var(--linea);
+  transition: color .15s, border-color .15s;
+}
+
+.riel__paso:disabled { cursor: default; }
+
+.riel__numero {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--linea);
+  font-family: var(--display);
+  font-size: .75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.riel__paso--listo { color: var(--tinta-2); border-left-color: var(--tinta-3); }
+.riel__paso--listo .riel__numero { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+
+.riel__paso--activo { color: var(--tinta); border-left-color: var(--senal); }
+.riel__paso--activo .riel__titulo { font-weight: 600; }
+.riel__paso--activo .riel__numero { background: var(--senal); border-color: var(--senal); color: var(--tinta); }
+
+/* --- Comprobante de folio ------------------------------------------------ */
+
+.comprobante {
+  max-width: 560px;
+  margin: 1.5rem auto;
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+
+.comprobante__cuerpo {
+  padding: 2.5rem 2.25rem 2rem;
+  border-top: 4px solid var(--senal);
+}
+
+.comprobante h1 { margin-bottom: .75rem; }
+
+.comprobante__texto {
+  color: var(--tinta-2);
+  font-size: .9375rem;
+  margin-bottom: 2rem;
+}
+
+/* El bloque del folio es el punto focal de todo el flujo */
+.comprobante__folio {
+  background: var(--tinta);
+  color: var(--papel);
+  border-radius: var(--radio);
+  padding: 1.5rem 1.75rem;
+  text-align: center;
+}
+
+.comprobante__etiqueta {
+  display: block;
+  font-family: var(--display);
+  font-size: .6875rem;
+  font-weight: 600;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--senal);
+  margin-bottom: .5rem;
+}
+
+.comprobante__folio strong {
+  display: block;
+  font-family: var(--display);
+  font-size: clamp(3rem, 12vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .18em;
+  font-variant-numeric: tabular-nums;
+  text-indent: .18em;
+}
+
+.comprobante__fecha { font-size: .8125rem; margin: 1rem 0 0; text-align: center; }
+
+/* Perforación: separa el comprobante de las acciones */
+.comprobante__pie {
+  display: flex;
+  gap: .75rem;
+  padding: 1.5rem 2.25rem;
+  border-top: 1px dashed var(--linea);
+  background: #fafbfd;
+}
+
+@media (max-width: 860px) {
+  .disposicion { grid-template-columns: 1fr; gap: 1.5rem; }
+
+  .riel {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: .5rem;
+    padding-bottom: .25rem;
+  }
+
+  .riel__paso {
+    border-left: 0;
+    border-bottom: 2px solid var(--linea);
+    white-space: nowrap;
+  }
+
+  .riel__paso--listo { border-bottom-color: var(--tinta-3); }
+  .riel__paso--activo { border-bottom-color: var(--senal); }
+  .riel__titulo { display: none; }
+  .riel__paso--activo .riel__titulo { display: inline; }
+
+  .comprobante__cuerpo { padding: 1.75rem 1.25rem; }
+  .comprobante__pie { flex-direction: column; padding: 1.25rem; }
+  .comprobante__pie .boton { width: 100%; }
+}

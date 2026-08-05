@@ -1,0 +1,73 @@
+### Peticiones de ejemplo (VS Code REST Client o IntelliJ HTTP Client)
+@host = http://localhost:8080/api
+
+### 1. Catalogo de empresas
+GET {{host}}/catalogos/empresas
+
+### 2. Catalogo de paises
+GET {{host}}/catalogos/paises
+
+### 3. Estados del pais 3 (Mexico)
+GET {{host}}/catalogos/paises/3/estados
+
+### 4. Registrar una denuncia (CU1)
+POST {{host}}/denuncias
+Content-Type: application/json
+
+{
+  "idEmpresa": 3,
+  "idPais": 3,
+  "idEstado": 5,
+  "numeroCentro": 1420,
+  "anonimo": true,
+  "detalle": "Descripcion de los hechos que se desean reportar al area de cumplimiento.",
+  "fechaHechos": "2026-07-15",
+  "password": "MiClave2026",
+  "confirmacionPassword": "MiClave2026"
+}
+
+### 5. Seguimiento del folio (CU2) - sustituye el folio por el que te devolvio el paso 4
+POST {{host}}/denuncias/seguimiento
+Content-Type: application/json
+
+{
+  "folio": "10001",
+  "password": "MiClave2026"
+}
+
+### 6. Login del administrador
+# @name login
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "usuario": "admin",
+  "password": "Admin123*"
+}
+
+### 7. Listado de denuncias (CU3)
+GET {{host}}/admin/denuncias
+Authorization: Bearer {{login.response.body.token}}
+
+### 8. Detalle de una denuncia
+GET {{host}}/admin/denuncias/10001
+Authorization: Bearer {{login.response.body.token}}
+
+### 9. Agregar comentario
+POST {{host}}/admin/denuncias/10001/comentarios
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "comentario": "Se turna el caso al area de Cumplimiento para su investigacion."
+}
+
+### 10. Cambiar estatus
+PUT {{host}}/admin/denuncias/10001/estatus
+Authorization: Bearer {{login.response.body.token}}
+Content-Type: application/json
+
+{
+  "codigoEstatus": "FINALIZADA",
+  "comentario": "Investigacion concluida."
+}
