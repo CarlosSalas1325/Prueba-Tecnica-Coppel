@@ -54,6 +54,20 @@ docker exec -it denuncias-db psql -U postgres -d portal_denuncias -c "\dt"
 
 ### Opción B · Con PostgreSQL instalado localmente
 
+#### B1 · Automático con script (recomendado para Windows)
+
+Desde la raíz del proyecto:
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force
+& ".\setup-db.ps1"
+```
+
+El script creará la base de datos y ejecutará los tres scripts automáticamente. Te pedirá
+la contraseña del usuario `postgres`.
+
+#### B2 · Manual
+
 1. Crea la base de datos:
 
 ```bash
