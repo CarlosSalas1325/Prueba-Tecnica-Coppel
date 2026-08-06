@@ -121,6 +121,44 @@
   background: #fafbfd;
 }
 
+/* --- Campo con botón de mostrar/ocultar contraseña ----------------------- */
+
+.campo__contenedor {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.campo__contenedor input {
+  flex: 1;
+  padding-right: 2.75rem;
+}
+
+.campo__boton-ver {
+  position: absolute;
+  right: 0.75rem;
+  background: none;
+  border: none;
+  padding: 0.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--tinta-2);
+  transition: color 0.15s;
+}
+
+.campo__boton-ver:hover {
+  color: var(--tinta);
+}
+
+.campo__boton-ver svg {
+  width: 100%;
+  height: 100%;
+}
+
 @media (max-width: 860px) {
   .disposicion { grid-template-columns: 1fr; gap: 1.5rem; }
 

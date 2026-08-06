@@ -44,6 +44,8 @@ export class RegistroComponent implements OnInit {
   readonly enviando = signal(false);
   readonly errorApi = signal<string | null>(null);
   readonly resultado = signal<DenunciaCreada | null>(null);
+  readonly mostrarPassword = signal(false);
+  readonly mostrarConfirmacion = signal(false);
 
   readonly hoy = new Date().toISOString().substring(0, 10);
 
@@ -210,6 +212,14 @@ export class RegistroComponent implements OnInit {
     if (!/^[0-9]$/.test(evento.key) && evento.key.length === 1) {
       evento.preventDefault();
     }
+  }
+
+  alternarPassword(): void {
+    this.mostrarPassword.update(v => !v);
+  }
+
+  alternarConfirmacion(): void {
+    this.mostrarConfirmacion.update(v => !v);
   }
 
   nombreEmpresa(): string {
