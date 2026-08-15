@@ -56,4 +56,11 @@ public class AdminDenunciaController {
                                                              @AuthenticationPrincipal UserDetails usuario) {
         return ResponseEntity.ok(denunciaService.cambiarEstatus(folio, request, usuario.getUsername()));
     }
+
+    @PutMapping("/{folio}/reabrir")
+    @Operation(summary = "Reabre un caso cerrado y lo regresa a En proceso")
+    public ResponseEntity<DenunciaDetalleDTO> reabrir(@PathVariable String folio,
+                                                      @AuthenticationPrincipal UserDetails usuario) {
+        return ResponseEntity.ok(denunciaService.reabrir(folio, usuario.getUsername()));
+    }
 }

@@ -93,4 +93,10 @@ public class Denuncia {
         comentario.setDenuncia(this);
         this.comentarios.add(comentario);
     }
+
+    public boolean estaCerrada() {
+        return estatus != null && Boolean.TRUE.equals(estatus.getEsFinal());
+    }   
+
+    
 }

@@ -180,6 +180,41 @@ public class DenunciaService {
         return mapper.aDetalleDTO(denuncia, comentarios);
     }
 
+    /**
+     * Reabre un caso ya cerrado y lo regresa a En proceso. El movimiento
+     * queda asentado en la bitacora igual que el cierre.
+     */
+    @Transactional
+    public DenunciaDetalleDTO reabrir(String folio, String nombreUsuario) {
+
+        Denuncia denuncia = buscarPorFolio(folio);
+
+        if (!Boolean.TRUE.equals(denuncia.getEstatus().getEsFinal())) {
+            throw new ReglaNegocioException("La denuncia ya esta abierta o la fecha ya no estan en el rango permitido para reabrirla");
+        }
+
+        EstatusDenuncia enProceso = estatusRepository.findByCodigo(EstatusDenuncia.EN_PROCESO)
+                .orElseThrow(() -> new ReglaNegocioException("No esta configurado el estatus En proceso"));
+
+        denuncia.setEstatus(enProceso);
+        denuncia.setFechaActualizacion(LocalDateTime.now());
+
+        Comentario movimiento = new Comentario();
+        movimiento.setDenuncia(denuncia);
+        movimiento.setUsuario(buscarUsuario(nombreUsuario));
+        movimiento.setComentario("Caso reabierto para continuar la investigacion");
+        movimiento.setEstatusResultante(enProceso);
+        movimiento.setFechaRegistro(LocalDateTime.now());
+        comentarioRepository.save(movimiento);
+
+        denunciaRepository.save(denuncia);
+
+        List<Comentario> comentarios = comentarioRepository
+                .findByDenunciaIdOrderByFechaRegistroAsc(denuncia.getId());
+
+        return mapper.aDetalleDTO(denuncia, comentarios);
+    }
+
     // ------------------------------------------------------------------
     // Apoyo
     // ------------------------------------------------------------------

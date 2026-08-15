@@ -40,4 +40,9 @@ export class DenunciaService {
   cambiarEstatus(folio: string, codigoEstatus: string, comentario?: string): Observable<DenunciaDetalle> {
     return this.http.put<DenunciaDetalle>(`${this.baseAdmin}/${folio}/estatus`, { codigoEstatus, comentario });
   }
+
+  /** Regresa un caso cerrado a EN_PROCESO. */
+  reabrir(folio: string): Observable<DenunciaDetalle> {
+    return this.http.put<DenunciaDetalle>(`${this.baseAdmin}/${folio}/reabrir`, {});
+  }
 }

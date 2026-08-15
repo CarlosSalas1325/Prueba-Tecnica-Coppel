@@ -56,6 +56,13 @@
             <td style="text-align:right">
               <a class="boton boton--secundario" style="padding:.4375rem .875rem"
                  [routerLink]="['/admin/denuncias', denuncia.folio]">Ver detalle</a>
+            @if (puedeReactivar(denuncia)) {
+              <button type="button" class="boton boton--secundario" style="padding:.4375rem .875rem"
+                      [disabled]="guardando()" (click)="reactivarCaso(denuncia.folio)">
+                Reactivar
+              </button>
+              <a>Dias restantes para reactivacion: {{ diasRestantes(denuncia) }}</a>
+            }
             </td>
           </tr>
         }
